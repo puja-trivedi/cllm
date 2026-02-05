@@ -67,6 +67,11 @@ class Config:
         self.openai_api_key = os.getenv("OPENAI_API_KEY", "")
         self.openai_model = os.getenv("OPENAI_MODEL", "gpt-4o-2024-08-06")
 
+        # OpenRouter configuration
+        self.openrouter_api_key = os.getenv("OPENROUTER_API_KEY", "")
+        self.openrouter_model = os.getenv("OPENROUTER_MODEL", "anthropic/claude-sonnet-4-5")
+        self.openrouter_base_url = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
+
         # Shared configuration
         self.timeout = float(os.getenv("LLM_TIMEOUT", "600.0"))
 
@@ -76,9 +81,9 @@ class Config:
         Raises:
             ValueError: If required configuration is missing
         """
-        if self.llm_provider not in ["anthropic", "openai"]:
+        if self.llm_provider not in ["anthropic", "openai", "openrouter"]:
             raise ValueError(
-                f"LLM_PROVIDER must be 'anthropic' or 'openai', got: {self.llm_provider}"
+                f"LLM_PROVIDER must be 'anthropic', 'openai', or 'openrouter', got: {self.llm_provider}"
             )
 
         if self.llm_provider == "anthropic" and not self.anthropic_api_key:
@@ -91,6 +96,12 @@ class Config:
             raise ValueError(
                 "OPENAI_API_KEY environment variable is required when using OpenAI. "
                 "Please set it with: export OPENAI_API_KEY=your_api_key"
+            )
+
+        if self.llm_provider == "openrouter" and not self.openrouter_api_key:
+            raise ValueError(
+                "OPENROUTER_API_KEY environment variable is required when using OpenRouter. "
+                "Please set it with: export OPENROUTER_API_KEY=your_api_key"
             )
 
 

@@ -112,6 +112,12 @@ def get_llm_client() -> Union[Anthropic, OpenAI]:
             api_key=config.openai_api_key,
             timeout=config.timeout,
         )
+    elif config.llm_provider == "openrouter":
+        return OpenAI(
+            api_key=config.openrouter_api_key,
+            base_url=config.openrouter_base_url,
+            timeout=config.timeout,
+        )
     else:
         raise ValueError(f"Unsupported LLM provider: {config.llm_provider}")
 
@@ -252,8 +258,8 @@ def call_llm_structured(
 
         return parsed_response, usage, message
 
-    elif config.llm_provider == "openai":
-        # OpenAI: structured outputs with direct Pydantic model
+    elif config.llm_provider in ["openai", "openrouter"]:
+        # OpenAI and OpenRouter: structured outputs with direct Pydantic model
         # Note: GPT-5 only supports temperature=1, so we don't set it
 
         # Build content blocks (text + optional images)
@@ -550,6 +556,8 @@ def llm_group_claims_into_results(
         model = (
             config.anthropic_model
             if config.llm_provider == "anthropic"
+            else config.openrouter_model
+            if config.llm_provider == "openrouter"
             else config.openai_model
         )
         metrics = {
@@ -667,6 +675,8 @@ def peer_review_group_claims_into_results(
         model = (
             config.anthropic_model
             if config.llm_provider == "anthropic"
+            else config.openrouter_model
+            if config.llm_provider == "openrouter"
             else config.openai_model
         )
         metrics = {
